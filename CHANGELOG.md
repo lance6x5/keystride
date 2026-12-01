@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 — 2026-11-30
+- Published online at https://lance6x5.github.io/keystride/ (GitHub Pages), as well as running from this folder.
+- The source is kept on GitHub and synced automatically after every change.
+
 ## 0.1.0 — 2026-11-30
 - First version: 24 lessons that add keys a few at a time (home row, top row, bottom row, capitals with Shift, numbers, punctuation and symbols), with an on-screen keyboard coloured by finger and practice text that uses only the keys you've learned.
 - Timed tests of 30 seconds, 1, 2 or 5 minutes, and weak-key drills built from your mistakes and slowest keys.
