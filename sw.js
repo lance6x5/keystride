@@ -2,7 +2,7 @@
 // @ts-check
 // Offline support: cache the app's own files and serve them from the cache.
 // Nothing else is fetched. Change VERSION whenever the app's files change.
-const VERSION = "0.1.1";
+const VERSION = "0.1.2";
 const CACHE = `keystride-${VERSION}`;
 
 /** Every file the app needs, relative to this script (works under any sub-path). */
