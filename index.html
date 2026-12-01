@@ -1,0 +1,235 @@
+<!doctype html>
+<!-- Keystride · © 2026 Silverlight DevTech. All rights reserved. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F6F7FB" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#11131C" media="(prefers-color-scheme: dark)">
+  <!-- Nothing leaves this device: only this site's own files, no other origins. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Keystride: a private, ad-free touch-typing tutor. Everything stays on this device.">
+  <meta name="author" content="Silverlight DevTech">
+  <meta name="copyright" content="© 2026 Silverlight DevTech. All rights reserved.">
+  <title>Keystride: touch typing</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="src/ui/styles.css">
+  <script type="module" src="src/app/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="./">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <rect x="2" y="2" width="28" height="28" rx="8" class="brand-tile"/>
+        <rect x="8" y="9" width="16" height="12" rx="3" class="brand-key"/>
+        <rect x="13" y="17" width="6" height="2" rx="1" class="brand-bump"/>
+      </svg>
+      <span>Keystride</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <button type="button" class="nav-btn" data-view="learn" aria-current="page">Learn</button>
+      <button type="button" class="nav-btn" data-view="test">Test</button>
+      <button type="button" class="nav-btn" data-view="progress">Progress</button>
+      <button type="button" class="nav-btn" data-view="settings">Settings</button>
+    </nav>
+  </div>
+</header>
+
+<div class="banner" id="layout-banner" role="region" aria-labelledby="layout-banner-title" hidden>
+  <div class="banner-inner">
+    <div>
+      <p class="banner-title" id="layout-banner-title">Your keys don't match the layout</p>
+      <p id="layout-banner-text"></p>
+    </div>
+    <div class="banner-actions">
+      <button type="button" class="btn" id="btn-use-positions">Use key positions</button>
+      <button type="button" class="btn" id="btn-switch-layout" hidden></button>
+      <button type="button" class="btn btn-quiet" id="btn-dismiss-banner">Dismiss</button>
+    </div>
+  </div>
+</div>
+
+<main id="main" tabindex="-1">
+  <noscript><p class="notice">Keystride needs JavaScript. Everything runs on this device; nothing is sent anywhere.</p></noscript>
+
+  <!-- Learn -->
+  <section class="view" id="view-learn" aria-labelledby="learn-title">
+    <div class="hero">
+      <div>
+        <h1 id="learn-title">Learn to touch type</h1>
+        <p class="lede">Keys are added a few at a time. Keep your fingers on the home row, watch the screen, not your hands.</p>
+      </div>
+      <div class="goal-card" id="goal-card">
+        <p class="goal-label">Today</p>
+        <p class="goal-value"><span id="goal-today">0</span> of <span id="goal-target">10</span> min</p>
+        <div class="meter" id="goal-meter" role="progressbar" aria-label="Daily goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="meter-fill" id="goal-fill"></span></div>
+        <p class="goal-streak" id="goal-streak">No streak yet</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="btn-continue">Start</button>
+      <button type="button" class="btn" id="btn-weak">Weak keys drill</button>
+    </div>
+    <p class="hint" id="weak-note"></p>
+    <h2 class="section-title">Lessons <span class="muted" id="lesson-count"></span></h2>
+    <ol class="lesson-grid" id="lesson-list"></ol>
+  </section>
+
+  <!-- Timed test -->
+  <section class="view" id="view-test" aria-labelledby="test-title" hidden>
+    <h1 id="test-title">Timed test</h1>
+    <p class="lede">Type as much as you can, as accurately as you can. The clock starts with your first key.</p>
+    <form class="card form" id="test-form">
+      <fieldset class="choice">
+        <legend>Length</legend>
+        <label><input type="radio" name="duration" value="30"> 30 seconds</label>
+        <label><input type="radio" name="duration" value="60" checked> 1 minute</label>
+        <label><input type="radio" name="duration" value="120"> 2 minutes</label>
+        <label><input type="radio" name="duration" value="300"> 5 minutes</label>
+      </fieldset>
+      <label class="field">
+        <span>Text</span>
+        <select id="test-source">
+          <option value="learned">Keys you've learned so far</option>
+          <option value="letters">All letters</option>
+          <option value="full">Letters, capitals, numbers and punctuation</option>
+        </select>
+      </label>
+      <button type="submit" class="btn btn-primary" id="btn-start-test">Start test</button>
+    </form>
+  </section>
+
+  <!-- Practice (lessons, tests and drills) -->
+  <section class="view" id="view-practice" aria-labelledby="practice-title" hidden>
+    <div class="practice-head">
+      <button type="button" class="btn btn-quiet" id="btn-back">Back</button>
+      <h1 id="practice-title" tabindex="-1">Practice</h1>
+      <button type="button" class="btn" id="btn-restart">Restart</button>
+    </div>
+    <dl class="stats" id="stats">
+      <div class="stat"><dt>Speed</dt><dd><span id="stat-wpm">0</span> <abbr title="words per minute">wpm</abbr></dd></div>
+      <div class="stat"><dt>Accuracy</dt><dd><span id="stat-acc">100</span>%</dd></div>
+      <div class="stat"><dt>Errors</dt><dd id="stat-err">0</dd></div>
+      <div class="stat"><dt id="stat-time-label">Time</dt><dd id="stat-time">0:00</dd></div>
+    </dl>
+    <div class="typing" id="typing">
+      <p class="text" id="text" aria-label="Text to type"></p>
+      <textarea class="type-input" id="type-input" aria-label="Type the text shown above" aria-describedby="next-hint mode-hint" autocomplete="off" autocapitalize="off" spellcheck="false" rows="1"></textarea>
+      <p class="typing-overlay" id="typing-overlay" aria-hidden="true">Click here, or press Tab to reach the typing area, then start typing</p>
+    </div>
+    <div class="under-text">
+      <p class="next-hint" id="next-hint"></p>
+      <p class="hint" id="mode-hint"></p>
+    </div>
+    <div class="kb-wrap" id="kb-wrap">
+      <div id="kb-practice" aria-hidden="true"></div>
+      <ul class="legend" id="finger-legend" aria-label="Finger colours"></ul>
+    </div>
+    <section class="card results" id="results" aria-labelledby="results-title" hidden>
+      <h2 id="results-title" tabindex="-1">Results</h2>
+      <dl class="stats stats-big">
+        <div class="stat"><dt>Speed</dt><dd><span id="res-wpm">0</span> <abbr title="words per minute">wpm</abbr></dd></div>
+        <div class="stat"><dt>Accuracy</dt><dd><span id="res-acc">0</span>%</dd></div>
+        <div class="stat"><dt>Errors</dt><dd id="res-err">0</dd></div>
+        <div class="stat"><dt>Time</dt><dd id="res-time">0:00</dd></div>
+      </dl>
+      <p id="res-msg"></p>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="btn-next">Next lesson</button>
+        <button type="button" class="btn" id="btn-again">Try again</button>
+      </div>
+    </section>
+  </section>
+
+  <!-- Progress -->
+  <section class="view" id="view-progress" aria-labelledby="progress-title" hidden>
+    <h1 id="progress-title">Progress</h1>
+    <div class="tiles">
+      <div class="tile"><p class="tile-label">Lessons passed</p><p class="tile-value" id="tile-lessons">0</p></div>
+      <div class="tile"><p class="tile-label">Best speed</p><p class="tile-value" id="tile-best">0 wpm</p></div>
+      <div class="tile"><p class="tile-label">Average accuracy (last 10)</p><p class="tile-value" id="tile-acc">–</p></div>
+      <div class="tile"><p class="tile-label">Streak</p><p class="tile-value" id="tile-streak">0 days</p></div>
+    </div>
+    <section class="card" aria-labelledby="heat-title">
+      <div class="card-head">
+        <h2 id="heat-title">Key heatmap</h2>
+        <fieldset class="segmented">
+          <legend class="sr-only">Show</legend>
+          <label><input type="radio" name="heat" value="accuracy" checked> Accuracy</label>
+          <label><input type="radio" name="heat" value="speed"> Speed</label>
+        </fieldset>
+      </div>
+      <div class="kb-host"><div id="kb-heat" role="group" aria-label="Keyboard heatmap"></div></div>
+      <ul class="legend heat-legend" aria-label="Heatmap colours">
+        <li><span class="swatch" data-heat="0"></span>Needs work</li>
+        <li><span class="swatch" data-heat="1"></span></li>
+        <li><span class="swatch" data-heat="2"></span></li>
+        <li><span class="swatch" data-heat="3"></span></li>
+        <li><span class="swatch" data-heat="4"></span>Great</li>
+        <li><span class="swatch" data-heat="none"></span>Not enough practice</li>
+      </ul>
+      <p id="weakest"></p>
+    </section>
+    <section class="card" aria-labelledby="history-title">
+      <h2 id="history-title">History</h2>
+      <h3 class="chart-title">Speed (wpm)</h3>
+      <div id="chart-wpm"></div>
+      <h3 class="chart-title">Accuracy (%)</h3>
+      <div id="chart-acc"></div>
+    </section>
+    <section class="card" aria-labelledby="data-title">
+      <h2 id="data-title">Your data</h2>
+      <p>Progress is stored in this browser on this device only. Nothing is uploaded. Export a copy to move it to another browser or keep a backup.</p>
+      <div class="actions">
+        <button type="button" class="btn" id="btn-export">Export progress</button>
+        <button type="button" class="btn" id="btn-import">Import progress</button>
+        <input type="file" id="import-file" accept="application/json,.json" hidden>
+        <button type="button" class="btn btn-danger" id="btn-reset">Reset all progress</button>
+      </div>
+      <p class="hint" id="data-status" role="status"></p>
+    </section>
+  </section>
+
+  <!-- Settings -->
+  <section class="view" id="view-settings" aria-labelledby="settings-title" hidden>
+    <h1 id="settings-title">Settings</h1>
+    <form class="card form" id="settings-form">
+      <label class="field">
+        <span>Keyboard layout to learn</span>
+        <select id="set-layout"></select>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="set-positions">
+        <span><strong>Use key positions</strong><br><span class="hint">Read where your fingers press rather than the letter your system types. Turn this on if your system keyboard is set to another layout (AZERTY, say) and you want to learn this one anyway.</span></span>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="set-stop">
+        <span><strong>Stop on errors</strong><br><span class="hint">Wait for the right key before moving on. Off: keep going and fix mistakes with Backspace if you like.</span></span>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="set-keyboard">
+        <span><strong>Show the keyboard while typing</strong></span>
+      </label>
+      <label class="field">
+        <span>Daily goal (minutes of practice)</span>
+        <input type="number" id="set-goal" min="1" max="240" step="1" inputmode="numeric">
+      </label>
+    </form>
+    <p class="hint">Settings are saved as you change them.</p>
+  </section>
+</main>
+
+<div class="sr-only" id="announce" aria-live="polite" aria-atomic="true"></div>
+
+<footer class="footer">
+  <p>Keystride <span id="app-version"></span> · Everything stays on this device. · © 2026 Silverlight DevTech. All rights reserved.</p>
+</footer>
+</body>
+</html>
