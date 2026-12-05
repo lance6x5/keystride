@@ -17,7 +17,7 @@ function walk(dir) {
   const out = [];
   for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
     const rel = dir ? `${dir}/${e.name}` : e.name;
-    if (e.name === ".git" || e.name === "node_modules" || e.name === "dist" || e.name === ".claude" || e.name === ".cert") continue;
+    if (e.name === ".git" || e.name === "node_modules" || e.name === "dist" || (e.name.startsWith(".") && e.isDirectory()) || e.name === ".cert") continue;
     if (e.isDirectory()) out.push(...walk(rel));
     else out.push(rel);
   }
